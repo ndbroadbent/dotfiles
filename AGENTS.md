@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 - `setup/`: Mac bootstrap scripts (`setup.sh`, `mac_settings.sh`, `packages.sh`, `duti.sh`, `mas.sh`).
-- `bashrc/`: Modular shell config loaded via `bashrc/main.sh` (aliases, prompt, path, language toolchains).
+- `bashrc/main.sh`: the whole shell config (environment, PATH, mise, a prompt that runs no programs). Keep the prompt free of forks. Old modules (SCM Breeze, aliases, starship, direnv) are unloaded in `bashrc/disabled/`.
 - `bin/`: Small utilities and helpers used interactively (e.g., `git-clean-branches`, `dropbox_backup`).
 - `docs/`: Install script served at `dotfiles.ndbroadbent.com` (curl-to-install).
 - Other: `starship.toml` (prompt), `.shellcheckrc`, `.cspell.json`, `applescript/`, `karabiner-elements/`, `rails_shell/`.
