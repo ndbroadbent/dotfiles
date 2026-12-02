@@ -4,9 +4,8 @@
 # The prompt runs no programs at all (the git branch comes from reading .git/HEAD), so a shell is back instantly
 # after quitting an agent. Mise updates its environment only on cd, not at every prompt.
 #
-# The old config (SCM Breeze, aliases, functions, starship, direnv, completions, auto-reload) is in
-# bashrc/disabled/, with the old ~/.bashrc and ~/.bash_profile. To bring something back, source the file
-# or copy the lines you want into this one.
+# Unloaded from the old config, in bashrc/disabled/: starship and the old prompt, direnv, bash-completion,
+# auto-reload, and the old ~/.bashrc and ~/.bash_profile.
 
 export LC_ALL=en_US.UTF-8
 export BASH_SILENCE_DEPRECATION_WARNING=1
@@ -103,6 +102,21 @@ if [[ -x $HOME/.local/bin/mise ]]; then
   unset __MISE_ORIG_PATH
   eval "$("$HOME/.local/bin/mise" activate bash)"
 fi
+
+# ---------------------------------------------------------------------------------------------------------------
+# Shortcuts: SCM Breeze's git shortcuts (gl, gco, gps…), aliases and functions (d, c, cls, clsr, e, dw, cdx, cx…).
+# These only define names, so they cost nothing at the prompt; SCM Breeze adds ~0.17s when a shell starts.
+# Never add anything here that sets PROMPT_COMMAND or a DEBUG trap.
+# ---------------------------------------------------------------------------------------------------------------
+[[ $- == *i* && -s $HOME/.scm_breeze/scm_breeze.sh ]] && source "$HOME/.scm_breeze/scm_breeze.sh"
+for __m in aliases functions development convox docker haskell ip react_native ruby_on_rails gitlab github; do
+  source "$DOTFILES_PATH/bashrc/$__m.sh"
+done
+unset __m autoreload_prompt_command
+# Tab completion for git aliases and `c`, without loading bash-completion (~0.26s)
+source "$DOTFILES_PATH/bashrc/git_completions.sh"
+source "$DOTFILES_PATH/bash_completions/code_jump.bash"
+source "$DOTFILES_PATH/rails_shell/rails_shell.sh"
 
 # ---------------------------------------------------------------------------------------------------------------
 # Prompt: "~/code/docspring main $". No subshells and no programs; `$` turns red after a failed command.
