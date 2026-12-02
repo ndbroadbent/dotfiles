@@ -1,79 +1,133 @@
 #!/bin/bash
+# Minimal interactive Bash config: environment for agents, and a prompt that costs almost nothing.
+#
+# The prompt runs no programs at all (the git branch comes from reading .git/HEAD), so a shell is back instantly
+# after quitting an agent. Mise updates its environment only on cd, not at every prompt.
+#
+# The old config (SCM Breeze, aliases, functions, starship, direnv, completions, auto-reload) is in
+# bashrc/disabled/, with the old ~/.bashrc and ~/.bash_profile. To bring something back, source the file
+# or copy the lines you want into this one.
+
 export LC_ALL=en_US.UTF-8
-# Hide "The default interactive shell is now zsh" on macOS
 export BASH_SILENCE_DEPRECATION_WARNING=1
-
-BASHRC_MODULES=" \
-  auto_reload
-  default
-  aliases
-  functions
-  path
-  bash_completions
-  prompt
-  convox
-  crystal
-  development
-  docker
-  golang
-  haskell
-  ip
-  react_native
-  ruby_on_rails
-"
-
-# DEBUG_BASHRC=true
-
-# Mise
-eval "$(~/.local/bin/mise activate bash)"
-
-# SCM Breeze
-if [[ -z "$CLAUDECODE" ]]; then
-  [[ -n $DEBUG_BASHRC ]] && echo "Loading SCM Breeze..."
-  [[ $- == *i* ]] && [ -s "$HOME/.scm_breeze/scm_breeze.sh" ] && source "$HOME/.scm_breeze/scm_breeze.sh"
-fi
-
-for BASHRC_MODULE in $BASHRC_MODULES; do
-  [[ -n $DEBUG_BASHRC ]] && echo "Loading ${BASHRC_MODULE}..."
-  source "${DOTFILES_PATH}/bashrc/${BASHRC_MODULE}.sh"
-done
-unset BASHRC_MODULE
-SOURCED_FILES+=("$DOTFILES_PATH/bashrc/main.sh")
-
-[[ -n $DEBUG_BASHRC ]] && echo "Loading Google Cloud SDK..."
-# The next line updates PATH for the Google Cloud SDK.
-if [ -f "$HOME/google-cloud-sdk/path.bash.inc" ]; then
-  source "$HOME/google-cloud-sdk/path.bash.inc"
-fi
-# The next line enables shell command completion for gcloud.
-if [ -f "$HOME/google-cloud-sdk/completion.bash.inc" ]; then
-  source "$HOME/google-cloud-sdk/completion.bash.inc"
-fi
-
-# Some custom git stuff that needs to be loaded after SCM Breeze
-source "${DOTFILES_PATH}/bashrc/gitlab.sh"
-source "${DOTFILES_PATH}/bashrc/github.sh"
-source "${DOTFILES_PATH}/bashrc/git_completions.sh"
-
-# Rails Shell
-[[ -n $DEBUG_BASHRC ]] && echo "Loading Rails Shell..."
-source "$DOTFILES_PATH/rails_shell/rails_shell.sh"
-
-# Finalize auto_reload sourced files
-[[ -n $DEBUG_BASHRC ]] && echo "Finalizing Bash autoreload..."
-finalize_auto_reload
-
-# Direnv - https://direnv.net
-# Load .envrc in a directory after cd
-# NOTE: Sets PROMPT_COMMAND, so has to come after finalize_auto_reload
-eval "$(direnv hook bash)"
-
-# Fixes: +[__NSCFConstantString initialize] may have been in progress in another
-# thread when fork() was called. See:
-# * https://github.com/puma/puma/issues/1421
+export HOMEBREW_NO_AUTO_UPDATE=1
+# https://github.com/puma/puma/issues/1421
 export OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES
 
-unset -f brew
-unset DEBUG_BASHRC
+export EDITOR="code --wait" VISUAL="code --wait" GIT_EDITOR=vim
 
-eval "$(starship init bash)"
+export HISTSIZE=20000 HISTFILESIZE=20000 HISTCONTROL=ignoredups:ignorespace
+shopt -s histappend checkwinsize
+unset MAILCHECK
+
+# Builds and agents open many files at once. No `ulimit -u`: it set the hard limit too (below macOS's per-user
+# limit), so shells and agents started from this one could hit "fork: Resource temporarily unavailable".
+ulimit -n 1000000 2>/dev/null
+
+# ---------------------------------------------------------------------------------------------------------------
+# Toolchains
+# ---------------------------------------------------------------------------------------------------------------
+export JAVA_HOME="/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home"
+export GOPATH="$HOME/go"
+export BUN_INSTALL="$HOME/.bun"
+export PNPM_HOME="$HOME/Library/pnpm"
+export PKG_CONFIG_PATH="/opt/homebrew/opt/openssl/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+# Homebrew zstd, for native gems (mysql2 and others)
+export LDFLAGS="-L/opt/homebrew/opt/zstd/lib${LDFLAGS:+ $LDFLAGS}"
+export CPPFLAGS="-I/opt/homebrew/opt/zstd/include${CPPFLAGS:+ $CPPFLAGS}"
+
+# Rust: kache is Cargo's rustc-wrapper (~/.cargo/config.toml) and passes what it can't cache to sccache. Don't
+# export RUSTC_WRAPPER: it would override kache.
+# `kache init` keeps its own blocks in ~/.bashrc (test runner, shims on PATH, completions).
+export SCCACHE_DIR="${SCCACHE_DIR:-$HOME/.cache/sccache}"
+
+# Production Talira's MCP server token for Codex (~/.codex/config.toml, mcp_servers.talira bearer_token_env_var).
+# Claude Code reads the same file through ~/.local/bin/talira-claude-headers. Source: 1Password
+# op://nathans-ai-agents/talira-production-api-token/credential.
+[[ -r $HOME/.config/talira/production-token ]] &&
+  read -r TALIRA_API_TOKEN < "$HOME/.config/talira/production-token" && export TALIRA_API_TOKEN
+
+# Claude Code billed to the DocSpring Anthropic API key (Commercial Terms + DPA).
+# Only for customer-data deep dives; see Notion > Compliance > AI Tools and Customer Data.
+alias claude-api='CLAUDE_CONFIG_DIR="$HOME/.claude-api" claude'
+
+# ---------------------------------------------------------------------------------------------------------------
+# PATH, highest priority first. Built once from scratch, so reloading this file doesn't grow it.
+# ---------------------------------------------------------------------------------------------------------------
+__path_front=(
+  "$HOME/.local/lib/kache/shims"
+  "$HOME/.selltraces/bin"
+  "$HOME/.opencode/bin"
+  "$HOME/.cargo/bin"
+  "$PNPM_HOME"
+  "$HOME/.elan/bin"
+  /opt/homebrew/opt/imagemagick-full/bin
+  "$GOPATH/bin"
+  # Terraform wrapper to speed up convox commands
+  "$HOME/code/convox_racks_terraform/scripts/terraform_wrapper"
+  /opt/homebrew/opt/coreutils/libexec/gnubin
+  "$BUN_INSTALL/bin"
+  "$JAVA_HOME/bin"
+  # Mise shims come before Homebrew so mise's versions win
+  "$HOME/.local/share/mise/shims"
+  /opt/homebrew/bin
+  /opt/homebrew/sbin
+  "$HOME/.npm-global/bin"
+  "$HOME/bin"
+  "$HOME/.local/bin"
+)
+__path_back=(
+  ./node_modules/.bin
+  "$DOTFILES_PATH/bin"
+  /opt/homebrew/opt/imagemagick/bin
+)
+# Keep whatever the parent set (path_helper's system dirs, entries from the terminal or an agent harness), minus
+# what's listed above.
+__path_rest=:${__MISE_ORIG_PATH:-$PATH}:
+for __p in "${__path_front[@]}" "${__path_back[@]}"; do
+  while [[ $__path_rest == *":$__p:"* ]]; do __path_rest=${__path_rest//":$__p:"/:}; done
+done
+__path_rest=${__path_rest#:}; __path_rest=${__path_rest%:}
+__path=
+for __p in "${__path_front[@]}"; do [[ -d $__p ]] && __path+=${__path:+:}$__p; done
+__path+=${__path_rest:+:$__path_rest}
+for __p in "${__path_back[@]}"; do __path+=:$__p; done
+export PATH=$__path
+unset __p __path __path_front __path_back __path_rest
+
+# ---------------------------------------------------------------------------------------------------------------
+# Mise: loads each repo's tools and [env] (PATH entries, ports, keys), which agents started from this shell
+# inherit. Its hook runs on cd only: after editing mise.toml in place, run `cd .` to reload it.
+# ---------------------------------------------------------------------------------------------------------------
+if [[ -x $HOME/.local/bin/mise ]]; then
+  unset __MISE_ORIG_PATH
+  eval "$("$HOME/.local/bin/mise" activate bash)"
+fi
+
+# ---------------------------------------------------------------------------------------------------------------
+# Prompt: "~/code/docspring main $". No subshells and no programs; `$` turns red after a failed command.
+# ---------------------------------------------------------------------------------------------------------------
+__prompt() {
+  local status=$? dir=$PWD git='' head='' branch=''
+  while :; do
+    if [[ -f $dir/.git/HEAD ]]; then
+      git=$dir/.git
+      break
+    elif [[ -f $dir/.git ]]; then
+      # A worktree or submodule: .git is a file holding "gitdir: <path>"
+      read -r git < "$dir/.git"
+      git=${git#gitdir: }
+      [[ $git == /* ]] || git=$dir/$git
+      break
+    fi
+    [[ -z $dir ]] && break
+    dir=${dir%/*}
+  done
+  if [[ -n $git ]] && read -r head < "$git/HEAD" 2>/dev/null; then
+    if [[ $head == "ref: refs/heads/"* ]]; then branch=${head#ref: refs/heads/}; else branch=${head:0:7}; fi
+  fi
+  local mark='\[\e[0m\]$'
+  ((status)) && mark='\[\e[1;31m\]$\[\e[0m\]'
+  PS1="\[\e[1;36m\]\w\[\e[0m\]${branch:+ \[\e[35m\]$branch\[\e[0m\]} $mark "
+}
+PROMPT_COMMAND=__prompt
