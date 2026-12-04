@@ -13,7 +13,9 @@ export HOMEBREW_NO_AUTO_UPDATE=1
 # https://github.com/puma/puma/issues/1421
 export OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES
 
-export EDITOR="code --wait" VISUAL="code --wait" GIT_EDITOR=vim
+export EDITOR="code --wait" VISUAL="code --wait" GIT_EDITOR=vim KUBE_EDITOR="code --wait"
+# GUI_EDITOR is what `e` opens files and folders with
+export GUI_EDITOR=code REACT_EDITOR=code BUNDLER_EDITOR=code
 
 export HISTSIZE=20000 HISTFILESIZE=20000 HISTCONTROL=ignoredups:ignorespace
 shopt -s histappend checkwinsize

@@ -108,7 +108,7 @@ alias v="version"
 
 # Nicer bash prompt for screen recordings
 screencast() {
-  export PROMPT_COMMAND="auto_reload_bashrc;"
+  PROMPT_COMMAND=""
   PS1="\w \$ "
 }
 
