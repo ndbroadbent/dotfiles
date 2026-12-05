@@ -1,4 +1,4 @@
 # bin/setup_obs.py had the local OBS WebSocket password from June 2025 to 5 Dec 2026 (it now reads
-# ~/.config/obs/websocket-password). The server only matters on Nathan's own network; change it in OBS → Tools →
-# WebSocket Server Settings and in that file.
+# ~/.config/obs/websocket-password). That password was replaced the same day (OBS's obs-websocket config and that
+# file), so the one in this commit no longer works.
 b2aab5c2075a6d64527d538662245d619676ba83:bin/setup_obs.py:generic-password:27
