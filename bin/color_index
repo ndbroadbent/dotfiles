@@ -17,11 +17,11 @@ if [[ $NO_COLOR == "true" ]]; then
   echo -e "     (NO_COLOR is set to true, so no colors will be shown.)"
   FG_COLORS="37"
   BG_COLORS="47"
-  blank_line="\033[0m\n     \033[0;30;40m$(printf "%11s")\033[0m"
+  blank_line="\033[0m\n     \033[0;30;40m$(printf "%11s" "")\033[0m"
 else
   FG_COLORS="$(seq 31 37)"
   BG_COLORS="$(seq 41 47)"
-  blank_line="\033[0m\n     \033[0;30;40m$(printf "%41s")\033[0m"
+  blank_line="\033[0m\n     \033[0;30;40m$(printf "%41s" "")\033[0m"
 fi
 
 echo -e "$blank_line" # Top border

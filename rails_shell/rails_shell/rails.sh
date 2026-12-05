@@ -36,6 +36,8 @@ alias prs=parallel_rspec
 
 # Aliases for running Rails on different ports
 for p in $(seq 3001 3009); do
+  # shellcheck disable=SC2139 # expands when defined, on purpose
   alias "rs$p"="rails_cmd server --binding=127.0.0.1 -p $p"
+  # shellcheck disable=SC2139 # expands when defined, on purpose
   alias "rsd$p"="rails_cmd server --binding=127.0.0.1 -u -p $p"
 done

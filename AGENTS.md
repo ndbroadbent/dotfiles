@@ -11,7 +11,7 @@
 ## Build, Test, and Development Commands
 - Bootstrap locally: `./setup.sh` — installs tools, applies macOS defaults, sets Bash as shell, and opens key apps. Do not run with sudo.
 - Run a single module: `bash setup/mac_settings.sh` or `bash setup/packages.sh`.
-- Every check CI runs: `./ci.sh` (or one: `./ci.sh shellcheck`): actionlint, zizmor, ShellCheck (errors only for now), typos, and Betterleaks over the whole history. `mise install && lefthook install` once per clone sets up the pre-commit hook, which runs them on staged files and fixes misspellings itself (`typos -w`).
+- Every check CI runs: `./ci.sh` (or one: `./ci.sh shellcheck`): actionlint, zizmor, ShellCheck (warnings and errors; `# shellcheck disable=SCxxxx # why` where a warning is wrong), typos, and Betterleaks over the whole history. `mise install && lefthook install` once per clone sets up the pre-commit hook, which runs them on staged files and fixes misspellings itself (`typos -w`).
 - The repo is public, with GitHub secret scanning and push protection on: never commit a token, password or key. Local secrets live outside the repo (`~/.config/...`) or in gitignored files such as `.github-token`.
 - Quick syntax check: `bash -n path/to/script.sh`.
 

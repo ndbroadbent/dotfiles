@@ -12,6 +12,9 @@ alias  rsp="bundle_install_wrapper test_rake spec"
 alias  rts="bundle_install_wrapper test_rake test"
 
 # Aliases for https://github.com/grosser/parallel_tests
+# shellcheck disable=SC2139 # expands when defined, on purpose
 alias rps="bundle_install_wrapper test_rake parallel:spec[$ACTUAL_CPU_CORES]"
+# shellcheck disable=SC2139 # expands when defined, on purpose
 alias rpl="bundle_install_wrapper test_rake parallel:load_schema[$ACTUAL_CPU_CORES]"
+# shellcheck disable=SC2139 # expands when defined, on purpose
 alias rpls="bundle_install_wrapper test_rake parallel:load_schema[$ACTUAL_CPU_CORES] parallel:spec[$ACTUAL_CPU_CORES]"

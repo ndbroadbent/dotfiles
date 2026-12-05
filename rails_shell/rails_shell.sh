@@ -1,4 +1,5 @@
-export RAILS_SHELL_DIR="$(dirname ${BASH_SOURCE:-$0})"
+RAILS_SHELL_DIR="$(dirname "${BASH_SOURCE:-$0}")"
+export RAILS_SHELL_DIR
 
 export PATH="$PATH:$RAILS_SHELL_DIR/bin"
 
@@ -12,6 +13,7 @@ then
 else
   CPU_CORES="$(nproc)"
 fi
+# shellcheck disable=SC2034 # read by rails_shell/rake.sh
 ACTUAL_CPU_CORES=$CPU_CORES
 # # Some parallel tasks run faster when only using actual CPU cores (instead of hyper-threads)
 # if [ $CPU_CORES = 8 ]; then ACTUAL_CPU_CORES=4; fi

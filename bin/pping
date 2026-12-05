@@ -167,7 +167,8 @@ parse_arguments() {
 
 	# Workaround for mawk:
 	# http://bugs.debian.org/cgi-bin/bugreport.cgi?bug=593504
-	local version="$(echo | "${AWK_BIN}" -W version 2>&1)"
+	local version
+	version="$(echo | "${AWK_BIN}" -W version 2>&1)"
 	if [[ "${version}" == mawk* ]] ; then
 		AWK_PARAMS+=(-W interactive)
 	fi

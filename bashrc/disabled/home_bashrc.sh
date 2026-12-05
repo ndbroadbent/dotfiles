@@ -42,4 +42,7 @@ export PATH="$HOME/.selltraces/bin:$PATH"
 # Production Talira's MCP server token for Codex (~/.codex/config.toml, mcp_servers.talira bearer_token_env_var).
 # Claude Code reads the same file through ~/.local/bin/talira-claude-headers. Source: 1Password
 # op://nathans-ai-agents/talira-production-api-token/credential.
-[ -r "$HOME/.config/talira/production-token" ] && export TALIRA_API_TOKEN="$(tr -d '[:space:]' < "$HOME/.config/talira/production-token")"
+if [ -r "$HOME/.config/talira/production-token" ]; then
+  TALIRA_API_TOKEN="$(tr -d '[:space:]' < "$HOME/.config/talira/production-token")"
+  export TALIRA_API_TOKEN
+fi

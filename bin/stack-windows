@@ -43,7 +43,8 @@ else
 fi
 
 # Get matching windows
-WINDOWS=($(yabai -m query --windows | jq -r "$FILTER | .id"))
+WINDOWS=()
+while IFS= read -r id; do WINDOWS+=("$id"); done < <(yabai -m query --windows | jq -r "$FILTER | .id")
 
 if [ ${#WINDOWS[@]} -lt 2 ]; then
   exit 0  # Need at least 2 windows to stack

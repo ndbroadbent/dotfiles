@@ -27,7 +27,7 @@ else
     space_character='='
 fi
 
-for i in $(seq 1 $(tput cols));
+for _ in $(seq 1 "$(tput cols)");
 do
     echo -n "${space_character}";
 done

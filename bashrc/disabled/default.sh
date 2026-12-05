@@ -40,7 +40,8 @@ export GIT_EDITOR="vim"
 export KUBE_EDITOR="code --wait"
 
 # GPG
-export GPG_TTY=$(tty)
+GPG_TTY=$(tty)
+export GPG_TTY
 
 # Add /usr/local/sbin
 export PATH="$PATH:/usr/local/sbin"

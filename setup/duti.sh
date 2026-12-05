@@ -1,4 +1,6 @@
 #? /bin/bash
+# The editors to choose from: the bindings below use one of them
+# shellcheck disable=SC2034
 #
 # Change default editor for the listed filetypes on MacOS.
 # Required duti to be installed. `brew install duti`

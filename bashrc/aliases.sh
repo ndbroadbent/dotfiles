@@ -173,6 +173,7 @@ alias .....='\cd ../../../..'
 alias ......='\cd ../../../../..'
 
 for mod in x w r; do
+  # shellcheck disable=SC2139 # expands when defined, on purpose
   alias "+$mod"="chmod +$mod"
   # alias -- "-$mod"="chmod -$mod"
 done

@@ -79,7 +79,7 @@ if [ "$(uname)" != Darwin ]; then
 fi
 
 # Look busy
-random_hex() { for i in $(seq 1 2); do echo -n $(echo "obase=16; $(($RANDOM % 16))" | bc | tr '[A-Z]' '[a-z]'); done; }
+random_hex() { for _ in $(seq 1 2); do echo -n "$(echo "obase=16; $(($RANDOM % 16))" | bc | tr '[:upper:]' '[:lower:]')"; done; }
 look_busy() { clear; while true; do head -n 500 /dev/urandom | hexdump -C | grep --color=auto "$(random_hex) $(random_hex)"; done; }
 
 

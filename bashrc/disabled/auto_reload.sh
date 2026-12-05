@@ -6,7 +6,8 @@
 export autoreload_prompt_command=""
 
 auto_reload_bashrc() {
-  local recent_change="$(bashrc_last_modified)"
+  local recent_change
+  recent_change="$(bashrc_last_modified)"
   if [ "$BASHRC_LAST_MODIFIED" != "$recent_change" ]; then
     export BASHRC_LAST_MODIFIED="$recent_change"
     source "$HOME"/.bashrc

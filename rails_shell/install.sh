@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # locate the dir where this script is stored
-export RAILS_SHELL_DIR="$( cd -P "$( dirname "$0" )" && pwd )"
+RAILS_SHELL_DIR="$( cd -P "$( dirname "$0" )" && pwd )"
+export RAILS_SHELL_DIR
 
 # Symlink to ~/.rails_shell if installing from another path
 if [ "$RAILS_SHELL_DIR" != "$HOME/.rails_shell" ] && ! [ -s "$HOME/.rails_shell" ]; then

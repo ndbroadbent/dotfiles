@@ -20,9 +20,8 @@ shell_scripts() {
 
 check_actionlint() { actionlint; }
 check_zizmor() { zizmor .github/workflows; }
-# Errors only for now: the sourced bashrc modules still have warnings (SC2034, SC2155, SC2139 and others)
-check_shellcheck() { git ls-files | shell_scripts | xargs shellcheck -x -S error; }
-check_shellcheck_staged() { git diff --cached --name-only --diff-filter=ACMR | shell_scripts | xargs -r shellcheck -x -S error; }
+check_shellcheck() { git ls-files | shell_scripts | xargs shellcheck -x -S warning; }
+check_shellcheck_staged() { git diff --cached --name-only --diff-filter=ACMR | shell_scripts | xargs -r shellcheck -x -S warning; }
 check_typos() { typos; }
 # The whole history, so a secret committed and then removed still fails. Exceptions, with reasons:
 # .betterleaks.toml and .betterleaksignore
