@@ -28,8 +28,8 @@ check_typos() { typos; }
 # .betterleaks.toml and .betterleaksignore
 check_betterleaks() { betterleaks git --redact --no-banner -c .betterleaks.toml .; }
 
-checks=("${@:-actionlint zizmor shellcheck typos betterleaks}")
-for check in ${checks[*]}; do
+if [ $# -eq 0 ]; then set -- actionlint zizmor shellcheck typos betterleaks; fi
+for check in "$@"; do
   echo "== $check"
   "check_$check"
 done
