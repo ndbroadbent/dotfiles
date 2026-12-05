@@ -1,4 +1,6 @@
 #!/usr/bin/env bash -l
+# macOS passes "bash -l" to env as two arguments, so the login shell works there (the only place this runs)
+# shellcheck disable=SC2096
 REPO_INDEX="$HOME/.rails_repos"
 
 if ! [ -e "$REPO_INDEX" ]; then

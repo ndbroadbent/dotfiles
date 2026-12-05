@@ -5,13 +5,14 @@
 - `bashrc/main.sh`: the shell config (environment, PATH, mise, SCM Breeze and the alias/function modules in `bashrc/`, and a prompt that runs no programs). Keep the prompt free of forks: nothing may add to PROMPT_COMMAND or set a DEBUG trap. Unloaded old pieces (starship, direnv, bash-completion, auto-reload) are in `bashrc/disabled/`.
 - `bin/`: Small utilities and helpers used interactively (e.g., `git-clean-branches`, `dropbox_backup`).
 - `docs/`: Install script served at `dotfiles.ndbroadbent.com` (curl-to-install).
-- Other: `starship.toml` (prompt), `.shellcheckrc`, `.cspell.json`, `applescript/`, `karabiner-elements/`, `rails_shell/`.
+- Other: `starship.toml` (prompt), `.shellcheckrc`, `applescript/`, `karabiner-elements/`, `rails_shell/`.
+- Checks: `ci.sh` (what CI runs), `lefthook.yml` (the same on staged files), `mise.toml` (their tools, pinned), `.betterleaks.toml` and `.betterleaksignore` (secret scanning's exceptions, each with its reason).
 
 ## Build, Test, and Development Commands
 - Bootstrap locally: `./setup.sh` — installs tools, applies macOS defaults, sets Bash as shell, and opens key apps. Do not run with sudo.
 - Run a single module: `bash setup/mac_settings.sh` or `bash setup/packages.sh`.
-- Lint shell scripts: `shellcheck setup/*.sh bashrc/*.sh bin/*` (respects `.shellcheckrc`).
-- Spell-check identifiers/docs: `cspell "**/*"` (uses `.cspell.json`).
+- Every check CI runs: `./ci.sh` (or one: `./ci.sh shellcheck`): actionlint, zizmor, ShellCheck (errors only for now), typos, and Betterleaks over the whole history. `mise install && lefthook install` once per clone sets up the pre-commit hook, which runs them on staged files and fixes misspellings itself (`typos -w`).
+- The repo is public, with GitHub secret scanning and push protection on: never commit a token, password or key. Local secrets live outside the repo (`~/.config/...`) or in gitignored files such as `.github-token`.
 - Quick syntax check: `bash -n path/to/script.sh`.
 
 ## Coding Style & Naming Conventions

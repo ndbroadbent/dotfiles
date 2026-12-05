@@ -20,11 +20,17 @@ def is_projector_running():
     '''], capture_output=True, text=True)
     return result.stdout.strip() == 'true'
 
+def obs_websocket_password():
+    # OBS → Tools → WebSocket Server Settings. Kept out of this public repo
+    path = os.path.expanduser('~/.config/obs/websocket-password')
+    with open(path) as f:
+        return f.read().strip()
+
 def setup_obs_projector():
     # Only create new projector if one doesn't exist
     if not is_projector_running():
         # Connect to OBS
-        cl = obs.ReqClient(host='localhost', port=4455, password='b2xXbxsCvP506xgB')
+        cl = obs.ReqClient(host='localhost', port=4455, password=obs_websocket_password())
         # Open windowed projector for the scene
         cl.open_source_projector(source_name='Ultrawide Crop', monitor_index=-1)
         cl.disconnect()

@@ -1,0 +1,18 @@
+# The same checks as ./ci.sh and CI, on what's staged. Tools: mise.toml (`mise install`, then `lefthook install`)
+pre-commit:
+  commands:
+    workflows:
+      glob: '.github/workflows/*.yml'
+      run: actionlint && zizmor .github/workflows
+
+    shellcheck:
+      run: ./ci.sh shellcheck
+
+    # Secrets in what's staged. Exceptions, with reasons: .betterleaks.toml
+    betterleaks:
+      run: betterleaks git --staged --redact --no-banner -c .betterleaks.toml .
+
+    # Fixes a misspelling with one correction and stages it; fails on one with several
+    typos:
+      run: typos -w {staged_files}
+      stage_fixed: true

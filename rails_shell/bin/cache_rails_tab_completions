@@ -1,4 +1,6 @@
 #!/usr/bin/env bash -l
+# macOS passes "bash -l" to env as two arguments, so the login shell works there (the only place this runs)
+# shellcheck disable=SC2096
 REVISION_FILE=".cached_completions_revision~"
 
 GIT_BINARY="$(which git)"

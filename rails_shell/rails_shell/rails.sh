@@ -1,7 +1,7 @@
 # Run Rails commands on any version
 rails_cmd() {
-  if [ -e ./script/"$1" ]; then bundle_install_wrapper "./script/$@"
-  elif [ -e ./bin/rails ]; then bundle_install_wrapper "./bin/rails $@"
+  if [ -e ./script/"$1" ]; then bundle_install_wrapper "./script/$1" "${@:2}"
+  elif [ -e ./bin/rails ]; then bundle_install_wrapper "./bin/rails $1" "${@:2}"
   elif [ -e ./config.ru ] && grep -q Rails ./config.ru; then bundle_install_wrapper bundle exec rails "$@"
   else echo "== I don't think this is a Rails application!"
   fi

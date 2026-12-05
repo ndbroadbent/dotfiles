@@ -1,0 +1,5 @@
+# Betterleaks: secret scanning in the pre-commit hook (staged changes) and ./ci.sh (the whole history). The default
+# rules; add an exception here only for something that is not a secret, with the reason. Findings in old commits
+# that can't be removed without rewriting history are in .betterleaksignore.
+[extend]
+useDefault = true
