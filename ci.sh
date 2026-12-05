@@ -3,12 +3,13 @@
 # checks on staged files. Tools and versions: mise.toml.
 #   ./ci.sh             every check
 #   ./ci.sh shellcheck  one of them: actionlint, zizmor, shellcheck, typos, betterleaks
+#   ./ci.sh shellcheck_staged   ShellCheck on the staged scripts only (the hook)
 set -euo pipefail
 cd "$(dirname "$0")"
 
-# Every tracked shell script: *.sh, or a bash/sh #! line
+# The shell scripts among the files on stdin: *.sh, or a bash/sh #! line
 shell_scripts() {
-  git ls-files | while IFS= read -r f; do
+  while IFS= read -r f; do
     [ -f "$f" ] || continue
     case "$f" in
       *.sh) echo "$f" ;;
@@ -20,7 +21,8 @@ shell_scripts() {
 check_actionlint() { actionlint; }
 check_zizmor() { zizmor .github/workflows; }
 # Errors only for now: the sourced bashrc modules still have warnings (SC2034, SC2155, SC2139 and others)
-check_shellcheck() { shell_scripts | xargs shellcheck -x -S error; }
+check_shellcheck() { git ls-files | shell_scripts | xargs shellcheck -x -S error; }
+check_shellcheck_staged() { git diff --cached --name-only --diff-filter=ACMR | shell_scripts | xargs -r shellcheck -x -S error; }
 check_typos() { typos; }
 # The whole history, so a secret committed and then removed still fails. Exceptions, with reasons:
 # .betterleaks.toml and .betterleaksignore

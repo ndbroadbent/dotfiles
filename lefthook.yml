@@ -6,7 +6,7 @@ pre-commit:
       run: actionlint && zizmor .github/workflows
 
     shellcheck:
-      run: ./ci.sh shellcheck
+      run: ./ci.sh shellcheck_staged
 
     # Secrets in what's staged. Exceptions, with reasons: .betterleaks.toml
     betterleaks:
